@@ -1,0 +1,4 @@
+[dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+[Warning] CLIENT_ID or CLIENT_SECRET not found in .env. Please configure them!
+Client server running on http://localhost:3000
+Open http://localhost:3000 in your browser

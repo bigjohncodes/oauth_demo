@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAuth Results - Demo Client</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h1>OAuth 2.0 Results</h1>
+      <div style="display: flex; gap: 10px;">
+        <a href="/" class="secondary-button" style="text-decoration: none; padding: 10px 20px;">Go to Login</a>
+        <button id="logout-app-btn" class="secondary-button" style="padding: 10px 20px; background: #ff9800; color: white;">Simulate App Logout</button>
+        <button id="logout-refresh-btn" class="secondary-button" style="padding: 10px 20px; background: #ea4335; color: white;">Logout & Refresh</button>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section id="results-section" class="section">
+      <div class="result-card">
+        <h3>Access Token</h3>
+        <pre id="access-token" style="color: #333;"></pre>
+
+        <!-- Expiration Status -->
+        <div id="expiration-status"
+          style="margin-top: 15px; padding: 12px; background: #e3f2fd; border-radius: 4px; border-left: 4px solid #2196f3; display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 0.9em; color: #555;">Token Status: <strong id="token-status-text"
+                style="color: #2e7d32;">Active</strong></div>
+            <div style="font-size: 1.1em; color: #1976d2; font-weight: bold;">
+              Expires in: <span id="countdown-timer">--:--</span>
+            </div>
+          </div>
+          <div style="font-size: 0.8em; color: #777; margin-top: 5px;">Expiration Time: <span
+              id="expiration-time-text">--:--:--</span></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+          <button onclick="copyToClipboard('access-token', this)" class="secondary-button"
+            style="padding: 8px 16px;">Copy Token</button>
+          <button id="refresh-tokens-btn" class="primary-button"
+            style="padding: 8px 16px; font-size: 14px; background: #34a853;">Refresh Tokens Manually</button>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <h3>Refresh Token</h3>
+        <pre id="refresh-token" style="color: #333;"></pre>
+        <button onclick="copyToClipboard('refresh-token', this)" class="secondary-button"
+          style="margin-top: 10px; padding: 8px 16px; transition: background 0.2s;">Copy Token</button>
+      </div>
+
+      <div class="result-card" id="id-token-card" style="display: none;">
+        <h3>ID Token (JWT)</h3>
+        <pre id="id-token" style="color: #333;"></pre>
+        <h4>Decoded Claims:</h4>
+        <pre id="id-token-claims" style="color: #333;"></pre>
+      </div>
+
+      <div class="result-card">
+        <h3>Granted Scopes</h3>
+        <div id="granted-scopes"></div>
+      </div>
+
+      <div class="result-card">
+        <h3>Secret Rotation</h3>
+        <div id="active-secrets-list" style="margin-bottom: 15px;">
+          <p>Loading active secrets...</p>
+        </div>
+        <button id="rotate-secret-btn" class="primary-button" style="background: #6200ea;">Rotate Client Secret</button>
+        <p style="font-size: 0.8em; color: #666; margin-top: 10px;">
+          Note: Rotating the secret immediately creates a new version. The old secret remains valid for the grace period
+          to ensure zero downtime.
+        </p>
+      </div>
+
+      <div class="result-card">
+        <h3>Client Credentials (For Postman/API Testing)</h3>
+        <div id="client-credentials-display"
+          style="background: white; padding: 20px; border-radius: 4px; margin-top: 10px; border: 2px solid #4285f4;">
+        </div>
+      </div>
+
+      <div class="result-card">
+        <h3>Test API Calls</h3>
+        <div class="api-test-buttons">
+          <button onclick="testAPI('profile')" class="test-btn">Test /api/user/profile</button>
+          <button onclick="testAPI('email')" class="test-btn">Test /api/user/email</button>
+          <button onclick="testAPI('address')" class="test-btn">Test /api/user/address</button>
+          <button onclick="testAPI('phone')" class="test-btn">Test /api/user/phone</button>
+          <button onclick="testAPI('me')" class="test-btn">Test /api/user/me</button>
+        </div>
+        <div id="api-results"></div>
+      </div>
+
+      <div class="result-card" id="user-data-card" style="display: none;">
+        <h3>Retrieved User Data</h3>
+        <div id="user-data-display"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

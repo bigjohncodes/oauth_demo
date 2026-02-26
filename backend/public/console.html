@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Console - DemoOAuth Provider</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        :root {
+            --primary: #4285f4;
+            --secondary: #34a853;
+            --error: #ea4335;
+            --text: #1a1a1a;
+            --text-muted: #5f6368;
+            --bg: #f8f9fa;
+            --sidebar-width: 320px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-left: 1px solid #dadce0;
+            padding: 30px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border: 1px solid #dadce0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+        }
+
+        .scope-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            background: #f1f3f4;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .scope-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .scope-item input {
+            margin-right: 6px;
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #357ae8;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: var(--text);
+            border: 1px solid #dadce0;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* User List in Sidebar */
+        .user-list {
+            margin-top: 30px;
+        }
+
+        .user-item {
+            padding: 12px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border: 1px solid #e8eaed;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .user-item strong {
+            display: block;
+            color: var(--text);
+        }
+
+        .user-item span {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* Registration Results */
+        #registration-result,
+        #user-result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        pre {
+            background: #202124;
+            color: #e8eaed;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .success-badge {
+            background: #e6f4ea;
+            color: var(--secondary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: inline-block;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Main Content: App Registration -->
+        <main class="main-content">
+            <header>
+                <h1>Developer Console</h1>
+                <p class="subtitle">Register and manage your OAuth 2.0 applications</p>
+            </header>
+
+            <div class="card">
+                <h2>Register New Application</h2>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px;">
+                    Define your application credentials and authorized redirect URIs.
+                </p>
+
+                <form id="registration-form">
+                    <div class="form-group">
+                        <label for="app-name">Application Name</label>
+                        <input type="text" id="app-name" name="name" required placeholder="e.g. My Productivity App">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="redirect-uri">Redirect URI</label>
+                        <input type="text" id="redirect-uri" name="redirect_uri" required
+                            value="http://localhost:3000/callback">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Allowed Scopes</label>
+                        <div class="scope-grid">
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="openid" checked>
+                                    openid</label></div>
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="profile" checked>
+                                    profile</label></div>
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="email" checked>
+                                    email</label></div>
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="address">
+                                    address</label></div>
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="phone">
+                                    phone</label></div>
+                            <div class="scope-item"><label><input type="checkbox" name="scopes" value="offline_access">
+                                    offline_access</label></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn">Register Application</button>
+                </form>
+
+                <div id="registration-result">
+                    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
+                    <div class="success-badge">Application Registered Successfully!</div>
+                    <p style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">Your Credentials:</p>
+                    <pre id="credentials-display"></pre>
+                    <p style="font-size: 11px; color: var(--error); margin-top: 10px;">
+                        <strong>Security Note:</strong> Copy these to your client's <code>.env</code> file.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- User Management Sidebar -->
+        <aside class="sidebar">
+            <h2>User Management</h2>
+            <p class="subtitle" style="margin-bottom: 20px;">Create test users for authentication flow.</p>
+
+            <form id="user-registration-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="testuser">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required placeholder="password123">
+                </div>
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" name="email" placeholder="user@example.com">
+                </div>
+                <button type="submit" class="primary-btn">Create Test User</button>
+            </form>
+
+            <div id="user-result"></div>
+
+            <div class="user-list">
+                <h3>Registered Users</h3>
+                <div id="users-display">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="console.js"></script>
+</body>
+
+</html>

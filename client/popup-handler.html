@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Processing Login...</title>
+    <style>
+        body {
+            font-family: -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        .loader {
+            text-align: center;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #4285f4;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader">
+        <div class="spinner"></div>
+        <p id="status-text">Completing authentication...</p>
+        <button id="close-btn"
+            style="display:none; margin-top: 20px; padding: 10px 20px; background: #4285f4; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Close Window & Return
+        </button>
+    </div>
+
+    <script>
+        const statusText = document.getElementById('status-text');
+        const closeBtn = document.getElementById('close-btn');
+
+        closeBtn.addEventListener('click', () => window.close());
+
+        console.log('[Popup] Handler loaded');
+        // Extract parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const state = urlParams.get('state');
+        const error = urlParams.get('error');
+
+        console.log('[Popup] OAuth params extracted:', { hasCode: !!code, hasState: !!state, hasError: !!error });
+
+        // Notify the parent window
+        if (window.opener) {
+            console.log('[Popup] Found window.opener. Sending message...');
+
+            try {
+                window.opener.postMessage({
+                    type: 'OAUTH_CALLBACK',
+                    code,
+                    state,
+                    error
+                }, '*'); // Use '*' for maximum compatibility in dev
+
+                console.log('[Popup] Message sent successfully');
+
+                // Show success status
+                statusText.textContent = 'Authentication details sent. Closing window...';
+                closeBtn.style.display = 'block';
+
+                // Close the popup after a short delay to ensure message is sent
+                setTimeout(() => {
+                    console.log('[Popup] Attempting to close window automatically');
+                    window.close();
+                }, 1500);
+            } catch (err) {
+                console.error('[Popup] Failed to send message:', err);
+                statusText.innerHTML = '<span style="color: #d32f2f;">Failed to communicate with login page.</span>';
+                closeBtn.style.display = 'block';
+            }
+        } else {
+            console.warn('[Popup] No window.opener found!');
+            // Fallback if not in a popup
+            statusText.innerHTML = '<span style="color: #d32f2f;">No opener window found. Redirecting to home...</span>';
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>

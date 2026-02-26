@@ -1,0 +1,5 @@
+[dotenv@17.3.1] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+Connected to SQLite database
+Database tables created successfully
+OAuth Provider Server running on http://localhost:3001
+Demo user created: username=demo, password=demo123
